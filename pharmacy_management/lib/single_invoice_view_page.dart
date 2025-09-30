@@ -14,6 +14,7 @@ import 'bottom_nav_bar.dart';
 import 'update_invoice_form.dart';
 import 'payments_screen.dart';
 import 'single_supplier_view_page.dart';
+import 'package:photo_view/photo_view.dart';
 
 class SingleInvoiceViewPage extends StatefulWidget {
   final String invoiceId;
@@ -110,8 +111,6 @@ class _SingleInvoiceViewPageState extends State<SingleInvoiceViewPage> {
       });
     }
   }
-
-  
 
   void _onNavItemTapped(int index) {
     if (index == 0) {
@@ -489,41 +488,32 @@ class _SingleInvoiceViewPageState extends State<SingleInvoiceViewPage> {
 
   void _showFullImagePreview() {
     if (_invoice?['invoiceImage'] != null) {
-      showDialog(
-        context: context,
-        builder: (context) => Dialog(
-          child: Container(
-            width: double.infinity,
-            height: MediaQuery.of(context).size.height * 0.8,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => Scaffold(
+            body: Stack(
               children: [
-                Expanded(
-                  child: Image.network(
-                    _invoice!['invoiceImage']['url'],
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Center(
-                      child: Text(
-                        'Failed to load image',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          color: Colors.red,
-                        ),
+                PhotoView(
+                  imageProvider: NetworkImage(_invoice!['invoiceImage']['url']),
+                  minScale: PhotoViewComputedScale.contained,
+                  maxScale: PhotoViewComputedScale.covered * 2.0,
+                  initialScale: PhotoViewComputedScale.contained,
+                  errorBuilder: (context, error, stackTrace) => Center(
+                    child: Text(
+                      'Failed to load image',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: Colors.red,
                       ),
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton(
+                Positioned(
+                  top: 40,
+                  left: 10,
+                  child: IconButton(
+                    icon: Icon(Icons.close, color: Colors.white, size: 30),
                     onPressed: () => Navigator.of(context).pop(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).primaryColor,
-                    ),
-                    child: Text(
-                      'Close',
-                      style: GoogleFonts.poppins(color: Colors.white),
-                    ),
                   ),
                 ),
               ],
@@ -899,50 +889,3 @@ class _SingleInvoiceViewPageState extends State<SingleInvoiceViewPage> {
     );
   }
 }
-
-// void _showFullImagePreview() {
-//   if (_invoice?['invoiceImage'] != null) {
-//     showDialog(
-//       context: context,
-//       builder: (context) => Dialog(
-//         child: Container(
-//           width: double.infinity,
-//           height: MediaQuery.of(context).size.height * 0.8,
-//           child: Column(
-//             mainAxisSize: MainAxisSize.min,
-//             children: [
-//               Expanded(
-//                 child: Image.network(
-//                   _invoice!['invoiceImage']['url'],
-//                   fit: BoxFit.contain,
-//                   errorBuilder: (context, error, stackTrace) => Center(
-//                     child: Text(
-//                       'Failed to load image',
-//                       style: GoogleFonts.poppins(
-//                         fontSize: 16,
-//                         color: Colors.red,
-//                       ),
-//                     ),
-//                   ),
-//                 ),
-//               ),
-//               Padding(
-//                 padding: const EdgeInsets.all(8.0),
-//                 child: ElevatedButton(
-//                   onPressed: () => Navigator.of(context).pop(),
-//                   style: ElevatedButton.styleFrom(
-//                     backgroundColor: Theme.of(context).primaryColor,
-//                   ),
-//                   child: Text(
-//                     'Close',
-//                     style: GoogleFonts.poppins(color: Colors.white),
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }

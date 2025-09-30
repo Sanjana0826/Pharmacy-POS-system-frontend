@@ -32,6 +32,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
   bool _isSubmitting = false;
   XFile? _selectedImage;
   final ImagePicker _picker = ImagePicker();
+  DateTime? _selectedDate;
 
   // Backend API base URL
   static const String _apiBaseUrl = 'https://pharmacy-pos-app-9l4vd.ondigitalocean.app';
@@ -47,6 +48,10 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
           'quantity': p['quantity'],
           'price': p['price'].toDouble(),
         }));
+    // Pre-populate selected date if available in invoiceData
+    if (widget.invoiceData['createdAt'] != null) {
+      _selectedDate = DateTime.parse(widget.invoiceData['createdAt'].toString());
+    }
   }
 
   void _addProduct() {
@@ -94,6 +99,20 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
     debugPrint('removeImage: Image removed');
   }
 
+  Future<void> _pickDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
   Future<void> _updateInvoice() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -112,6 +131,9 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
       request.fields['amount'] = _amountController.text.trim();
       request.fields['invoiceNumber'] = _invoiceNumberController.text.trim();
       request.fields['products'] = jsonEncode(_products); // Always encode as JSON
+      if (_selectedDate != null) {
+        request.fields['createdAt'] = _selectedDate!.toIso8601String();
+      }
 
       if (_selectedImage != null) {
         final file = await http.MultipartFile.fromPath(
@@ -252,6 +274,21 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                 },
               ).animate().fadeIn(duration: 600.ms, delay: 400.ms),
               SizedBox(height: 16),
+              TextFormField(
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: 'Invoice Date (Optional)',
+                  prefixIcon: Icon(Icons.calendar_today, color: Theme.of(context).primaryColor),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  hintText: _selectedDate == null
+                      ? 'Select a date'
+                      : '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}',
+                ),
+                onTap: () => _pickDate(context),
+              ).animate().fadeIn(duration: 600.ms, delay: 600.ms),
+              SizedBox(height: 16),
               Text(
                 'Products (Optional)',
                 style: GoogleFonts.poppins(
@@ -259,7 +296,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context).primaryColor,
                 ),
-              ).animate().fadeIn(duration: 600.ms, delay: 600.ms),
+              ).animate().fadeIn(duration: 600.ms, delay: 800.ms),
               SizedBox(height: 8),
               ListView.builder(
                 shrinkWrap: true,
@@ -337,7 +374,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                         ],
                       ),
                     ),
-                  ).animate().fadeIn(duration: 600.ms, delay: (800 + index * 100).ms);
+                  ).animate().fadeIn(duration: 600.ms, delay: (1000 + index * 100).ms);
                 },
               ),
               SizedBox(height: 8),
@@ -351,7 +388,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                   'Add Product',
                   style: GoogleFonts.poppins(fontSize: 12, color: Colors.white),
                 ),
-              ).animate().fadeIn(duration: 600.ms, delay: 1000.ms),
+              ).animate().fadeIn(duration: 600.ms, delay: 1400.ms),
               SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -402,7 +439,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                     ),
                   ],
                 ],
-              ).animate().fadeIn(duration: 600.ms, delay: 1200.ms),
+              ).animate().fadeIn(duration: 600.ms, delay: 1500.ms),
               if (_selectedImage != null)
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -414,7 +451,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                ).animate().fadeIn(duration: 600.ms, delay: 1300.ms),
+                ).animate().fadeIn(duration: 600.ms, delay: 1600.ms),
               SizedBox(height: 24),
               ElevatedButton(
                 onPressed: _isSubmitting ? null : _updateInvoice,
@@ -427,7 +464,7 @@ class _UpdateInvoiceFormState extends State<UpdateInvoiceForm> {
                         'Update Invoice',
                         style: GoogleFonts.poppins(fontSize: 12),
                       ),
-              ).animate().fadeIn(duration: 600.ms, delay: 1400.ms),
+              ).animate().fadeIn(duration: 600.ms, delay: 1700.ms),
               SizedBox(height: 16),
             ],
           ),
